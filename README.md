@@ -141,7 +141,7 @@ npm run dev
 
 ## Live Deployment Link
 
-- **Live Demo:** Not deployed yet — add your deployed URL (e.g., Vercel or Netlify) here if available.
+- **Live Demo:** https://react-student-management-dashboard.vercel.app/
 
 ## Notes
 
