@@ -13,7 +13,7 @@ const INITIAL_FORM = {
 
 function AddStudent() {
   const navigate = useNavigate();
-  const { addStudent } = useStudents();
+  const { students, addStudent } = useStudents();
   const redirectTimerRef = useRef(null);
 
   const [formData, setFormData] = useState(INITIAL_FORM);
@@ -48,15 +48,20 @@ function AddStudent() {
     e.preventDefault();
     if (success) return;
 
-    const newErrors = validateStudent(formData);
+    const newErrors = validateStudent(formData, students);
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length > 0) return;
 
-    addStudent({
+    const result = addStudent({
       ...formData,
       status: "Active",
     });
+
+    if (!result.ok) {
+      setErrors(result.errors);
+      return;
+    }
 
     setSuccess("Student added successfully! Redirecting to students list...");
     setFormData(INITIAL_FORM);

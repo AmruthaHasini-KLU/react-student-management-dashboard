@@ -28,16 +28,52 @@ export function StudentProvider({ children }) {
   }, [students]);
 
   const addStudent = (student) => {
+    const normalizedEmail = student.email.trim().toLowerCase();
+    const trimmedPhone = student.phone.trim();
+
+    const emailExists = students.some(
+      (item) => item.email.trim().toLowerCase() === normalizedEmail
+    );
+    const phoneExists = students.some(
+      (item) => item.phone.trim() === trimmedPhone
+    );
+
+    if (emailExists || phoneExists) {
+      return {
+        ok: false,
+        errors: {
+          ...(emailExists && {
+            email: "A student with this email address already exists",
+          }),
+          ...(phoneExists && {
+            phone: "A student with this phone number already exists",
+          }),
+        },
+      };
+    }
+
     const newStudent = {
       id: Date.now(),
       name: student.name.trim(),
       email: student.email.trim(),
-      phone: student.phone.trim(),
+      phone: trimmedPhone,
       course: student.course.trim(),
       status: student.status || "Active",
     };
 
-    setStudents((previousStudents) => [newStudent, ...previousStudents]);
+    setStudents((previousStudents) => {
+      const hasDuplicate = previousStudents.some(
+        (item) =>
+          item.email.trim().toLowerCase() === normalizedEmail ||
+          item.phone.trim() === trimmedPhone
+      );
+
+      return hasDuplicate
+        ? previousStudents
+        : [newStudent, ...previousStudents];
+    });
+
+    return { ok: true, student: newStudent };
   };
 
   return (
