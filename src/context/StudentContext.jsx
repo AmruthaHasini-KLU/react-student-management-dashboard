@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import initialStudents from "../data/students";
+import { deduplicateStudents } from "../utils/validation";
 import { StudentContext } from "./studentContextObject";
 
 const STORAGE_KEY = "students";
@@ -10,7 +11,10 @@ function loadInitialStudents() {
     if (!savedStudents) return initialStudents;
 
     const parsed = JSON.parse(savedStudents);
-    return Array.isArray(parsed) ? parsed : initialStudents;
+    if (!Array.isArray(parsed)) return initialStudents;
+
+    const cleaned = deduplicateStudents(parsed);
+    return cleaned.length > 0 ? cleaned : initialStudents;
   } catch {
     return initialStudents;
   }
